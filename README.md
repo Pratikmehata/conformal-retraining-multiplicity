@@ -203,9 +203,11 @@ conformal-retraining-multiplicity/
 │   ├── analyze.py           # cross- vs within-half set disagreement, coverage, deferral curve
 │   └── reviewer_checks.py   # bootstrap CIs, flip types, temperature scaling
 ├── preliminary/             # single-split exploratory runs
-├── notebooks/               # Colab notebook for the DenseNet-121 run
+├── notebooks/               # Colab notebooks (DenseNet-121 run, v2 E1-E3)
 ├── figures/                 # make_figures.py + Figures 1-2
-├── results/README.md        # all summary tables
+├── v2/                      # E1-E5 scripts (journal extension)
+├── results/README.md        # EMBC summary tables
+├── results/v2_results.md    # v2 tables
 ├── requirements.txt
 ├── LICENSE
 └── README.md
@@ -252,6 +254,38 @@ This research contributes to the evaluation of reliable AI systems by investigat
 3. **Ensemble Limitations:** Investigating why ensembling cannot fully eliminate prediction instability.
 4. **Training Data Scaling:** Evaluating how increasing training data affects disagreement.
 5. **Uncertainty-Based Deferral:** Studying the relationship between prediction stability and deferred-case coverage.
+
+---
+
+## 🧪 v2: Journal-Extension Experiments (E1–E5)
+
+| Experiment | Result (LAC, α = 0.1 unless stated) |
+|:---|:---|
+| **E1** 224 px, ImageNet-pretrained ResNet-18 | DermaMNIST disagreement falls to 19.4% (36.7% at 28 px) but grows at stricter coverage: 28.0% at α = 0.05, 36.1% at α = 0.02. BloodMNIST: 1.5% at α = 0.02 (negligible). |
+| **E2** HAM10000 lesion-level splits | Lesion-disjoint halves disagree more than image-random halves: 0.283 vs 0.253 (difference 0.028, 95% CI [0.002, 0.055]). |
+| **E3** Realistic update (old data + new lesions) | 19–21% of cases change their set; excess over seed-only retraining +0.037 (+25% new lesions) to +0.053 (double the data). |
+| **E4** Post-hoc anchoring | Averaging new and old ensembles (w = 0.5) cuts update churn by 37–45% with no accuracy loss; mainly removes seed noise. |
+| **E5** Mondrian calibration | Coverage of the 20% most uncertain cases rises from 0.79 to 0.91, at the cost of larger sets for those cases. |
+
+Code: `v2/` (scripts), `notebooks/v2_exp*.ipynb` (Colab), tables: `results/v2_results.md`. Run the v2 training scripts from inside `v2/`.
+HAM10000 (Tschandl et al., 2018) is CC BY-NC 4.0; the scripts download it and do not redistribute it.
+
+---
+
+## 🗺️ Roadmap
+
+- **v1.0:** code and summary results for the EMBC 2027 submission.
+- **v1.1 (planned):** release the saved per-model probabilities (about 250 files) on Zenodo so every table can be recomputed without a GPU.
+- **v2.0-experiments:** code and summary results of the journal-extension experiments E1–E5.
+- **v2.0 (journal extension), status of each item:**
+  1. Patient-level splits: **done for HAM10000** (lesion-level, E2); PTB-XL ECG (patient-level) still to do.
+  2. Higher resolution and ImageNet-pretrained backbones: **done at 224 px** for DermaMNIST and BloodMNIST (E1); 64/128 px and the other datasets still to do.
+  3. Realistic updates (old data plus a new batch): **done** on HAM10000 (E3).
+  4. Remedies and their cost: **post-hoc anchoring done** (E4); bootstrap bagging, training-time distillation and stability-aware set construction still to do, reported as a stability-vs-set-size trade-off.
+  5. Group-conditional (Mondrian) calibration of uncertain cases: **done** (E5).
+  6. A model of the floor (score density near the threshold times retrain-to-retrain score variance), tested against the measurements: to do.
+  7. More ensemble members and splits; multi-label conformal sets on PTB-XL: to do.
+- **v2.0 (planned):** journal manuscript release once the remaining items above are complete.
 
 ---
 

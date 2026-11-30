@@ -1,0 +1,34 @@
+# Realistic update on HAM10000 (lesion level): old model on 50% of pool lesions; updated model on old + a new batch.
+import argparse, os, time
+import numpy as np, torch
+from models_v2 import train, predict
+ap = argparse.ArgumentParser()
+ap.add_argument('--npz', required=True); ap.add_argument('--outdir', required=True)
+ap.add_argument('--splits', type=int, default=3); ap.add_argument('--epochs', type=int, default=10)
+a = ap.parse_args(); os.makedirs(a.outdir, exist_ok=True)
+dev = 'cuda' if torch.cuda.is_available() else 'cpu'
+z = np.load(a.npz, allow_pickle=True); y, L = z['y'], z['lesion']
+X = torch.from_numpy(np.ascontiguousarray(z['X'].transpose(0, 3, 1, 2))); k = int(y.max() + 1)
+les = np.unique(L); r0 = np.random.default_rng(0); r0.shuffle(les)
+ev_les = les[: int(0.3 * len(les))]                                   # same evaluation pool as experiment 2
+ev = np.where(np.isin(L, ev_les))[0]; pool_les = np.setdiff1d(np.unique(L), ev_les)
+Xev = X[torch.from_numpy(ev)].pin_memory()
+if not os.path.exists(f'{a.outdir}/labels.npz'): np.savez_compressed(f'{a.outdir}/labels.npz', y_test=y[ev])
+jobs = []
+for s in range(a.splits):
+    pl = pool_les.copy(); np.random.default_rng(2000 + s).shuffle(pl)
+    old, rest = pl[: len(pl) // 2], pl[len(pl) // 2:]
+    jobs += [(s, 'old', m, old, 10_000 * s + m) for m in range(8)]                       # 8 old models: seed baseline at K=4
+    for d in (25, 50, 100):                                                              # new batch = d% of the remaining lesions
+        new = rest[: int(round(d / 100 * len(rest)))]
+        jobs += [(s, f'd{d}', m, np.concatenate([old, new]), 10_000 * s + 100 * d + 50 + m) for m in range(4)]
+for s, tag, m, lesset, seed in jobs:
+    f = f'{a.outdir}/e3_s{s}_{tag}_m{m}.npz'
+    if os.path.exists(f): continue
+    idx = np.sort(np.where(np.isin(L, lesset))[0]); t0 = time.time()
+    model = train(seed, X[torch.from_numpy(idx)].pin_memory(), y[idx], k, a.epochs, dev)
+    pt = predict(model, Xev, dev); tmp = f[:-4] + '_tmp.npz'
+    np.savez_compressed(tmp, p_test=pt.astype(np.float32), n_train=len(idx)); os.replace(tmp, f)
+    print(f'split {s} {tag} model {m}: n_train {len(idx)} acc {(pt.argmax(1) == y[ev]).mean():.4f} ({time.time()-t0:.0f}s)', flush=True)
+    del model; torch.cuda.empty_cache()
+print('done')
