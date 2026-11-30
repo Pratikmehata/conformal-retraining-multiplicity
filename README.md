@@ -316,13 +316,11 @@ Code: MIT (see `LICENSE`). MedMNIST data are distributed separately under their 
 
 <div align="center">
 
-**Pratik Mehata**
+**Pratik Mehata** · Guru Gobind Singh Indraprastha University, New Delhi, India
 
-Independent Researcher
+**Saksham Kashyap** · Guru Gobind Singh Indraprastha University, New Delhi, India
 
-**Saksham Kashyap**
-
-**Madhusudan Devkota**
+**Madhusudan Devkota** · Pokhara University, Pokhara, Nepal
 
 </div>
 
