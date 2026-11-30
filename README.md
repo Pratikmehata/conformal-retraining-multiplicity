@@ -197,55 +197,49 @@ This research evaluates four medical imaging benchmarks from MedMNIST v2.
 
 ```text
 conformal-retraining-multiplicity/
-│
-├── data/
-│
-├── models/
-│
-├── notebooks/
-│
 ├── src/
-│   ├── train.py
-│   ├── conformal.py
-│   ├── ensemble.py
-│   └── evaluation.py
-│
-├── results/
-│   ├── figures/
-│   └── tables/
-│
+│   ├── models.py            # data loading, ResNet-18 / DenseNet-121, augmentation, training, prediction
+│   ├── train_halves.py      # disjoint-half retraining experiment (resumable)
+│   ├── analyze.py           # cross- vs within-half set disagreement, coverage, deferral curve
+│   └── reviewer_checks.py   # bootstrap CIs, flip types, temperature scaling
+├── preliminary/             # single-split exploratory runs
+├── notebooks/               # Colab notebook for the DenseNet-121 run
+├── figures/                 # make_figures.py + Figures 1-2
+├── results/README.md        # all summary tables
 ├── requirements.txt
-├── README.md
-└── LICENSE
+├── LICENSE
+└── README.md
 ```
-
-*Adjust this structure to match the actual repository.*
 
 ---
 
-## 🚀 8. Installation
-
-Clone the repository:
+## 🚀 8. Installation & Reproduction
 
 ```bash
-git clone https://github.com/USERNAME/conformal-retraining-multiplicity.git
-
+git clone https://github.com/Pratikmehata/conformal-retraining-multiplicity.git
 cd conformal-retraining-multiplicity
-```
-
-Install dependencies:
-
-```bash
 pip install -r requirements.txt
+python -c "from medmnist import DermaMNIST as D; [D(split=s, download=True) for s in ('train','val','test')]"
+
+# main runs (resumable; one folder per architecture)
+python src/train_halves.py --data ~/.medmnist/dermamnist.npz  --name derma  --epochs 40 --outdir runs/step3
+python src/train_halves.py --data ~/.medmnist/bloodmnist.npz  --name blood  --epochs 40 --outdir runs/step3
+python src/train_halves.py --data ~/.medmnist/organamnist.npz --name organa --epochs 25 --outdir runs/step3
+python src/train_halves.py --data ~/.medmnist/pathmnist.npz   --name path   --epochs 15 --outdir runs/step3
+python src/train_halves.py --data ~/.medmnist/dermamnist.npz --name derma --epochs 40 --frac 0.25 --outdir runs/step3        # data-size scaling
+python src/train_halves.py --data ~/.medmnist/dermamnist.npz --name derma --arch densenet121 --epochs 40 --outdir runs/step3_densenet
+
+python src/analyze.py runs/step3
+python src/reviewer_checks.py runs
 ```
 
-Run the experiment:
+All runs used a single Google Colab T4 GPU. Splits and seeds are fixed in the code; GPU nondeterminism can change numbers slightly.
 
-```bash
-python src/train.py
-```
+### Protocol notes
 
-*Replace the example execution command with the actual entry point in the repository.*
+- Calibration uses a random half of the official MedMNIST **test** split and evaluation the other half (5 repeats); calibrating on the official validation split gave coverage of 0.77 (OrganAMNIST) and 0.69 (PathMNIST).
+- LAC was the pre-specified score. The adaptive score (`apsx`) was chosen **after** a deterministic RAPS variant gave empty sets to confident cases; it is a robustness check only.
+- MedMNIST has no patient identifiers, and DermaMNIST contains several images of the same lesion: the halves are disjoint in images, not necessarily in patients.
 
 ---
 
@@ -263,19 +257,24 @@ This research contributes to the evaluation of reliable AI systems by investigat
 
 ## 📚 10. Citation
 
-If you use this work in your research, please cite:
+The paper is under review. Until it is accepted, please cite it as a submitted manuscript:
 
 ```bibtex
-@inproceedings{mehata2027conformal,
-  title={Retraining on New Data Changes Conformal Prediction Sets:
-  A Data-Induced Floor That Ensembling Does Not Remove},
-  author={Mehata, Pratik and Kashyap, Saksham and Devkota, Madhusudan},
-  booktitle={IEEE EMBC 2027},
-  year={2027}
+@misc{mehata2027conformal,
+  title  = {Retraining on New Data Changes Conformal Prediction Sets:
+            A Data-Induced Floor That Ensembling Does Not Remove},
+  author = {Mehata, Pratik and Kashyap, Saksham and Devkota, Madhusudan},
+  note   = {Submitted to IEEE EMBC 2027},
+  year   = {2027},
+  url    = {https://github.com/Pratikmehata/conformal-retraining-multiplicity}
 }
 ```
 
-*Use this citation only if the paper is accepted and published; otherwise, identify it as an unpublished manuscript.*
+---
+
+## 📜 License
+
+Code: MIT (see `LICENSE`). MedMNIST data are distributed separately under their own licenses.
 
 ---
 
