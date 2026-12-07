@@ -297,7 +297,7 @@ The paper is under review. Until it is accepted, please cite it as a submitted m
 @misc{mehata2027conformal,
   title  = {Retraining on New Data Changes Conformal Prediction Sets:
             A Data-Induced Floor That Ensembling Does Not Remove},
-  author = {Mehata, Pratik and Kashyap, Saksham and Devkota, Madhusudan},
+  author = {Mehata, Pratik and Kashyap, Saksham},
   note   = {Submitted to IEEE EMBC 2027},
   year   = {2027},
   url    = {https://github.com/Pratikmehata/conformal-retraining-multiplicity}
@@ -319,8 +319,6 @@ Code: MIT (see `LICENSE`). MedMNIST data are distributed separately under their 
 **Pratik Mehata** · Guru Gobind Singh Indraprastha University, New Delhi, India
 
 **Saksham Kashyap** · Guru Gobind Singh Indraprastha University, New Delhi, India
-
-**Madhusudan Devkota** · Pokhara University, Pokhara, Nepal
 
 </div>
 
