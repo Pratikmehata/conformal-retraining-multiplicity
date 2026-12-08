@@ -2,20 +2,39 @@
 
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0F2027,50:203A43,100:2C5364&height=200&section=header&text=Conformal%20Prediction%20Stability&fontSize=35&fontColor=ffffff&animation=fadeIn&fontAlignY=35" width="100%"/>
 
-# 🧠 Retraining Changes Conformal Prediction Sets
+# 🧠 Retraining on New Data Changes Conformal Prediction Sets
 
-### A Data-Induced Floor That Ensembling Does Not Remove
+### A Data-Induced Floor in Medical Image Classification
 
 <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=19&pause=1000&color=00D9FF&center=true&vCenter=true&width=800&lines=Does+AI+give+different+answers+after+retraining%3F;Can+Ensembling+Eliminate+Prediction+Instability%3F;Investigating+Conformal+Prediction+in+Medical+AI;90%25+Coverage+Does+Not+Mean+Stable+Predictions!" />
 
 <br/>
 
+<img src="https://img.shields.io/badge/Status-Under%20review%20at%20IEEE%20JBHI-orange?style=for-the-badge"/>
 <img src="https://img.shields.io/badge/Research-Medical%20AI-8A2BE2?style=for-the-badge"/>
 <img src="https://img.shields.io/badge/Deep%20Learning-ResNet--18-blue?style=for-the-badge"/>
 <img src="https://img.shields.io/badge/Framework-PyTorch-EE4C2C?style=for-the-badge&logo=pytorch"/>
 <img src="https://img.shields.io/badge/Conformal%20Prediction-90%25%20Coverage-00A86B?style=for-the-badge"/>
 
 </div>
+
+---
+
+## 📄 Paper
+
+**Retraining on New Data Changes Conformal Prediction Sets: A Data-Induced Floor in Medical Image Classification**
+Pratik Mehata\*, Saksham Kashyap · Guru Gobind Singh Indraprastha University, New Delhi, India (\*corresponding author)
+
+**Status:** submitted to the *IEEE Journal of Biomedical and Health Informatics* (JBHI) on 8 December 2026; under review. The manuscript is not public yet.
+
+**Key findings** (LAC conformal sets, 90% coverage unless stated):
+
+- Two 4-model ResNet-18 ensembles trained on disjoint halves of the data give **different conformal sets to 36.7% (DermaMNIST), 18.6% (PathMNIST), 8.5% (BloodMNIST) and 5.4% (OrganAMNIST)** of test cases.
+- Ensembling removes the seed-induced part of this disagreement but **not the data-induced part**, which persists with ImageNet-pretrained 224 × 224 models and grows at stricter coverage (DermaMNIST: 19.4%, 28.0%, 36.1% at 90%, 95%, 98%).
+- Image-level splits **underestimate** the effect relative to lesion-level splits (HAM10000).
+- In a realistic update adding 25–100% new lesions, **about one case in five changes its set**.
+- **Anchoring** (averaging the updated and previous ensembles before recalibration) cuts update churn by **37–45%** without loss of accuracy, coverage or set size.
+- Deferring uncertain cases stabilises the rest but leaves the deferred cases under-covered (54–80%); **Mondrian calibration** restores their coverage to 91%, at the cost of larger sets.
 
 ---
 
@@ -206,7 +225,7 @@ conformal-retraining-multiplicity/
 ├── notebooks/               # Colab notebooks (DenseNet-121 run, v2 E1-E3)
 ├── figures/                 # make_figures.py + Figures 1-2
 ├── v2/                      # E1-E5 scripts (journal extension)
-├── results/README.md        # EMBC summary tables
+├── results/README.md        # v1 summary tables
 ├── results/v2_results.md    # v2 tables
 ├── requirements.txt
 ├── LICENSE
@@ -274,7 +293,7 @@ HAM10000 (Tschandl et al., 2018) is CC BY-NC 4.0; the scripts download it and do
 
 ## 🗺️ Roadmap
 
-- **v1.0:** code and summary results for the EMBC 2027 submission.
+- **v1.0:** code and summary results of the first version of the paper (originally prepared for IEEE EMBC 2027; the combined v1 + v2 paper went to IEEE JBHI instead).
 - **v1.1 (planned):** release the saved per-model probabilities (about 250 files) on Zenodo so every table can be recomputed without a GPU.
 - **v2.0-experiments:** code and summary results of the journal-extension experiments E1–E5.
 - **v2.0 (journal extension), status of each item:**
@@ -285,21 +304,22 @@ HAM10000 (Tschandl et al., 2018) is CC BY-NC 4.0; the scripts download it and do
   5. Group-conditional (Mondrian) calibration of uncertain cases: **done** (E5).
   6. A model of the floor (score density near the threshold times retrain-to-retrain score variance), tested against the measurements: to do.
   7. More ensemble members and splits; multi-label conformal sets on PTB-XL: to do.
-- **v2.0 (planned):** journal manuscript release once the remaining items above are complete.
+- **Combined v1 + v2 manuscript:** submitted to IEEE JBHI on 8 December 2026 (under review).
+- **Next:** the open items above (PTB-XL, training-time remedies, a model of the floor) are planned for a follow-up paper, not for the JBHI submission.
 
 ---
 
 ## 📚 10. Citation
 
-The paper is under review. Until it is accepted, please cite it as a submitted manuscript:
+The paper is under review at IEEE JBHI. Until it is accepted, please cite it as a submitted manuscript:
 
 ```bibtex
-@misc{mehata2027conformal,
+@misc{mehata2026conformal,
   title  = {Retraining on New Data Changes Conformal Prediction Sets:
-            A Data-Induced Floor That Ensembling Does Not Remove},
+            A Data-Induced Floor in Medical Image Classification},
   author = {Mehata, Pratik and Kashyap, Saksham},
-  note   = {Submitted to IEEE EMBC 2027},
-  year   = {2027},
+  note   = {Manuscript submitted to IEEE Journal of Biomedical and Health Informatics},
+  year   = {2026},
   url    = {https://github.com/Pratikmehata/conformal-retraining-multiplicity}
 }
 ```
@@ -308,7 +328,7 @@ The paper is under review. Until it is accepted, please cite it as a submitted m
 
 ## 📜 License
 
-Code: MIT (see `LICENSE`). MedMNIST data are distributed separately under their own licenses.
+Code: MIT (see `LICENSE`). Data are not redistributed: MedMNIST (CC BY 4.0) and HAM10000 (CC BY-NC 4.0) are downloaded from their original sources under their own licenses.
 
 ---
 
