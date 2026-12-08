@@ -223,7 +223,7 @@ conformal-retraining-multiplicity/
 │   └── reviewer_checks.py   # bootstrap CIs, flip types, temperature scaling
 ├── preliminary/             # single-split exploratory runs
 ├── notebooks/               # Colab notebooks (DenseNet-121 run, v2 E1-E3)
-├── figures/                 # make_figures.py + Figures 1-2
+├── figures/                 # make_figures.py + the 3 manuscript figures (Fig. 1 fig1_floor, Fig. 2 fig3_update, Fig. 3 fig2_defer)
 ├── v2/                      # E1-E5 scripts (journal extension)
 ├── results/README.md        # v1 summary tables
 ├── results/v2_results.md    # v2 tables

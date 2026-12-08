@@ -1,4 +1,6 @@
-"""Redraws Figures 1 and 2 of the paper from the summary numbers in results/README.md (plain matplotlib)."""
+"""Redraws the three figures of the JBHI manuscript from the summary numbers in results/README.md and
+results/v2_results.md (plain matplotlib). Manuscript Fig. 1 = fig1_floor.png, Fig. 2 = fig3_update.png,
+Fig. 3 = fig2_defer.png. Styling differs slightly from the submitted PNGs; the numbers are the same."""
 from pathlib import Path
 import matplotlib.pyplot as plt, matplotlib.ticker as mt
 plt.rcParams.update({'font.size': 9, 'axes.labelsize': 9, 'xtick.labelsize': 7, 'ytick.labelsize': 7,
@@ -49,3 +51,27 @@ b.set_xlim(7, 53); b.set_xticks(fr[1:]); b.set_ylim(0.1, 1.0)
 b.set_xlabel('Most uncertain cases deferred (%)'); b.set_ylabel('Coverage of deferred cases'); b.set_title('Deferred cases are under-covered', fontsize=9, loc='left')
 for ax, l in ((a, 'a'), (b, 'b')): ax.text(-0.18, 1.02, l, transform=ax.transAxes, fontweight='bold')
 fig.savefig(OUT / 'fig2_defer.png'); plt.close(fig)
+
+# Manuscript Fig. 2 (fig3_update.png)
+# a: 224 px, ImageNet-pretrained ResNet-18, cross-half disagreement of 4-model ensembles at 90/95/98% coverage (v2 E1).
+# b: HAM10000 lesion-level update: disagreement with the deployed old ensemble (K = 4, LAC, alpha 0.1; v2 E3/E4);
+#    dashed = seed-only retraining on the old data; anchored = 0.5 x updated + 0.5 x old ensemble, recalibrated.
+U = {'Derma': '#D55E00', 'Blood': '#009E73', 'upd': '#0072B2', 'anch': '#56B4E9'}
+fig, (a, b) = plt.subplots(1, 2, figsize=(7.2, 2.6), gridspec_kw={'wspace': 0.4})
+cov = [90, 95, 98]
+for d, y in (('Derma', [.194, .280, .361]), ('Blood', [.049, .032, .015])):
+    a.plot(cov, y, '-o', color=U[d], ms=4, lw=1.5); a.text(98.4, y[-1], d + 'MNIST', color=U[d], va='center', fontsize=8)
+a.set_xticks(cov); a.set_xticklabels(['90%', '95%', '98%']); a.set_xlim(89, 101.5); a.set_ylim(0, 0.42)
+a.set_xlabel('Nominal coverage'); a.set_ylabel('Cases whose sets differ'); a.set_title('Stricter coverage, more disagreement', fontsize=9, loc='left')
+x = [25, 50, 100]
+b.plot(x, [.191, .195, .214], '-o', color=U['upd'], ms=4, lw=1.5)
+b.plot(x, [.106, .116, .135], '-o', color=U['anch'], ms=4, lw=1.5)
+b.axhline(.161, color=U['upd'], ls='--', lw=1); b.axhline(.088, color=U['anch'], ls='--', lw=1)
+b.text(103, .214, 'update', color=U['upd'], va='center', fontsize=8)
+b.text(103, .135, 'anchored\nupdate', color=U['anch'], va='center', fontsize=8)
+b.text(24, .167, 'seed-only retrain', color=U['upd'], fontsize=7, va='bottom')
+b.text(24, .072, 'seed-only, anchored', color=U['anch'], fontsize=7, va='top')
+b.set_xticks(x); b.set_xticklabels(['+25%', '+50%', '+100%']); b.set_xlim(18, 128); b.set_ylim(0, 0.25)
+b.set_xlabel('New lesions added at update'); b.set_ylabel('Cases whose sets change'); b.set_title('Routine updates change ~1 in 5 sets', fontsize=9, loc='left')
+for ax, l in ((a, 'a'), (b, 'b')): ax.text(-0.18, 1.02, l, transform=ax.transAxes, fontweight='bold')
+fig.savefig(OUT / 'fig3_update.png'); plt.close(fig)

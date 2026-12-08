@@ -32,6 +32,7 @@ Lesion - image (cross K=4): 0.028, 95% CI [0.002, 0.055].
 | +100% | 0.292 | 0.214 | 0.053 [0.032, 0.073] |
 
 ## E4: post-hoc anchoring, (1-w)*updated + w*old, recalibrated
++25% update: w=0.5 churn 0.106 (acc 0.831); +50%: w=0.5 churn 0.116.
 +100% update: w=0 churn 0.214, acc 0.843; w=0.5 churn 0.135, acc 0.842; w=0.75 churn 0.076, acc 0.833. Set size and coverage unchanged. The seed-only control falls similarly (0.161 -> 0.088 at w=0.5), so anchoring mainly removes seed churn; the data-induced excess falls only at w=0.75.
 
 ## E5: Mondrian calibration of the 20% highest-entropy cases
